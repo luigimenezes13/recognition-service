@@ -5,10 +5,10 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from recognition.domain.detection_result import DetectionResult
-from recognition.domain.plate_reading import PlateReading
-from recognition.domain.plate_text_normalizer import PlateTextNormalizer
-from recognition.settings import settings
+from domain.detection_result import DetectionResult
+from domain.plate_reading import PlateReading
+from domain.plate_text_normalizer import PlateTextNormalizer
+from settings import settings
 
 logger = logging.getLogger(__name__)
 

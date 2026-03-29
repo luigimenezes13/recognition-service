@@ -1,11 +1,11 @@
 import time
 
-from recognition.infrastructure.model_runtime import (
+from api.recognition_contract import FramePresenceRequest, FramePresenceResponse
+from infrastructure.model_runtime import (
     RecognitionModelRuntime,
     decode_image_base64,
 )
-from recognition.settings import settings
-from shared.recognition_contract import FramePresenceRequest, FramePresenceResponse
+from settings import settings
 
 
 class RecognizeFramePresence:

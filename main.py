@@ -2,10 +2,10 @@ import logging
 
 from fastapi import FastAPI
 
-from recognition.api.routes import build_router
-from recognition.application.recognize_frame_presence import RecognizeFramePresence
-from recognition.application.recognize_spot import RecognizeSpot
-from recognition.infrastructure.model_runtime import RecognitionModelRuntime
+from api.routes import build_router
+from application.recognize_frame_presence import RecognizeFramePresence
+from application.recognize_spot import RecognizeSpot
+from infrastructure.model_runtime import RecognitionModelRuntime
 
 logger = logging.getLogger(__name__)
 

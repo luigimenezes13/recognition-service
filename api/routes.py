@@ -1,13 +1,13 @@
 from fastapi import APIRouter
 
-from recognition.application.recognize_frame_presence import RecognizeFramePresence
-from recognition.application.recognize_spot import RecognizeSpot
-from shared.recognition_contract import (
+from api.recognition_contract import (
     FramePresenceRequest,
     FramePresenceResponse,
     SpotRecognitionRequest,
     SpotRecognitionResponse,
 )
+from application.recognize_frame_presence import RecognizeFramePresence
+from application.recognize_spot import RecognizeSpot
 
 
 def build_router(

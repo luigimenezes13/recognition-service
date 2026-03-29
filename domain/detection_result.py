@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from recognition.domain.plate_reading import PlateReading
+from domain.plate_reading import PlateReading
 
 
 @dataclass(frozen=True)
