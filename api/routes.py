@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter
 
 from api.recognition_contract import (
@@ -9,6 +11,8 @@ from api.recognition_contract import (
 from application.recognize_frame_presence import RecognizeFramePresence
 from application.recognize_spot import RecognizeSpot
 
+logger = logging.getLogger(__name__)
+
 
 def build_router(
     frame_presence_use_case: RecognizeFramePresence,
@@ -18,6 +22,7 @@ def build_router(
 
     @router.get("/health")
     def healthcheck():
+        logger.info("event=healthcheck")
         return {"status": "ok", "service": "recognition"}
 
     @router.post(
@@ -25,6 +30,7 @@ def build_router(
         response_model=FramePresenceResponse,
     )
     def recognize_frame_presence(request: FramePresenceRequest) -> FramePresenceResponse:
+        logger.info("event=frame_presence capture_timestamp=%s", request.capture_timestamp)
         return frame_presence_use_case.execute(request)
 
     @router.post(
@@ -32,6 +38,11 @@ def build_router(
         response_model=SpotRecognitionResponse,
     )
     def recognize_spot(request: SpotRecognitionRequest) -> SpotRecognitionResponse:
+        logger.info(
+            "event=spot_recognition spot_id=%s capture_timestamp=%s",
+            request.spot_id,
+            request.capture_timestamp,
+        )
         return recognize_spot_use_case.execute(request)
 
     return router

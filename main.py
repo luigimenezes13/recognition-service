@@ -1,4 +1,5 @@
 import logging
+import sys
 
 from fastapi import FastAPI
 
@@ -7,10 +8,22 @@ from application.recognize_frame_presence import RecognizeFramePresence
 from application.recognize_spot import RecognizeSpot
 from infrastructure.model_runtime import RecognitionModelRuntime
 
+LOG_FORMAT = "%(asctime)s [service=recognition] [%(levelname)s] %(name)s - %(message)s"
+
 logger = logging.getLogger(__name__)
 
 
+def _configure_logging():
+    logging.basicConfig(
+        level=logging.INFO,
+        format=LOG_FORMAT,
+        handlers=[logging.StreamHandler(sys.stdout)],
+        force=True,
+    )
+
+
 def create_app(runtime: RecognitionModelRuntime | None = None) -> FastAPI:
+    _configure_logging()
     runtime = runtime or RecognitionModelRuntime()
     frame_presence_use_case = RecognizeFramePresence(runtime)
     spot_use_case = RecognizeSpot(runtime)
