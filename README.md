@@ -56,7 +56,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable recognition.service
 sudo systemctl restart recognition.service
 sudo systemctl status recognition.service --no-pager -l
-ss -ltnp | rg ':9000'
+ss -ltnp | grep ':9000'
 ```
 
 Esperado no `ss`: listener em `0.0.0.0:9000` (nao `127.0.0.1:9000`).
