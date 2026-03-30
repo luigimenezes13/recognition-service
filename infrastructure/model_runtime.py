@@ -45,6 +45,7 @@ class FramePresenceDetection:
     plate: PlateReading | None
     vehicle_bbox: VehicleBoundingBox | None
     ocr_applied: bool
+    ocr_source: str | None
 
 
 def decode_image_base64(image_base64: str) -> np.ndarray:
@@ -78,18 +79,22 @@ class RecognitionModelRuntime:
                 plate=None,
                 vehicle_bbox=None,
                 ocr_applied=False,
+                ocr_source=None,
             )
 
         vehicle_crop = self._crop_vehicle_region(frame_image, best_vehicle_bbox)
         plate = self._read_plate(vehicle_crop)
+        ocr_source = "vehicle_crop"
         if plate is None and settings.ocr_fallback_full_image_enabled:
             plate = self._read_plate(frame_image)
+            ocr_source = "full_image_fallback"
         return FramePresenceDetection(
             vehicle_detected=True,
             confidence=best_vehicle_bbox.confidence,
             plate=plate,
             vehicle_bbox=best_vehicle_bbox,
             ocr_applied=True,
+            ocr_source=ocr_source,
         )
 
     def detect_spot(self, spot_image: np.ndarray) -> DetectionResult:

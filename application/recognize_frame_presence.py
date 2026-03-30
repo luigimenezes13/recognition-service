@@ -37,6 +37,7 @@ class RecognizeFramePresence:
                 else None
             ),
             ocr_applied=detection.ocr_applied,
+            ocr_source=detection.ocr_source,
             model_version=settings.model_version,
             latency_ms=latency_ms,
         )
