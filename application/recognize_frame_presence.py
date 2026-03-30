@@ -15,11 +15,28 @@ class RecognizeFramePresence:
     def execute(self, request: FramePresenceRequest) -> FramePresenceResponse:
         started_at = time.perf_counter()
         image = decode_image_base64(request.frame_image_base64)
-        vehicle_detected, confidence = self._runtime.detect_frame_presence(image)
+        detection = self._runtime.detect_frame_presence(image)
         latency_ms = int((time.perf_counter() - started_at) * 1000)
         return FramePresenceResponse(
-            vehicle_detected=vehicle_detected,
-            confidence=confidence,
+            vehicle_detected=detection.vehicle_detected,
+            confidence=detection.confidence,
+            plate=detection.plate.text if detection.plate else None,
+            plate_confidence=detection.plate.confidence if detection.plate else None,
+            vehicle_model=(
+                detection.vehicle_bbox.vehicle_model if detection.vehicle_bbox else None
+            ),
+            vehicle_bbox=(
+                {
+                    "x": detection.vehicle_bbox.x,
+                    "y": detection.vehicle_bbox.y,
+                    "width": detection.vehicle_bbox.width,
+                    "height": detection.vehicle_bbox.height,
+                    "confidence": detection.vehicle_bbox.confidence,
+                }
+                if detection.vehicle_bbox
+                else None
+            ),
+            ocr_applied=detection.ocr_applied,
             model_version=settings.model_version,
             latency_ms=latency_ms,
         )
