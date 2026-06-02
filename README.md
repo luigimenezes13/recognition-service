@@ -24,6 +24,73 @@ Health check:
 curl http://127.0.0.1:9000/health
 ```
 
+## Subir como servico (macOS / launchd)
+
+No macOS o equivalente do `systemctl` e o `launchd` com arquivo `.plist`. Use **LaunchAgent** (sem `sudo`, roda na sessao do usuario).
+
+> Aviso TCC: o launchd nao tem acesso a `~/Desktop`, `~/Documents` e `~/Downloads` por padrao. Mantenha o projeto fora dessas pastas (ex.: `~/Projects/TCC/recognition-service`), senao o servico falha com `PermissionError: Operation not permitted`.
+
+Pre-requisitos:
+
+```bash
+brew install python@3.11
+cd ~/Projects/TCC/recognition-service
+/opt/homebrew/bin/python3.11 -m venv .venv
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -r requirements.txt
+mkdir -p ~/Library/Logs/recognition
+```
+
+Crie `~/Library/LaunchAgents/com.tcc.recognition.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.tcc.recognition</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/SEU_USUARIO/Projects/TCC/recognition-service/.venv/bin/uvicorn</string>
+        <string>main:get_app</string>
+        <string>--factory</string>
+        <string>--host</string><string>0.0.0.0</string>
+        <string>--port</string><string>9000</string>
+    </array>
+    <key>WorkingDirectory</key><string>/Users/SEU_USUARIO/Projects/TCC/recognition-service</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key><string>/Users/SEU_USUARIO/Projects/TCC/recognition-service/.venv/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>RECOGNITION_VEHICLE_MODEL_PATH</key><string>/Users/SEU_USUARIO/Projects/TCC/recognition-service/yolov8n.pt</string>
+        <key>RECOGNITION_VEHICLE_CONFIDENCE_THRESHOLD</key><string>0.5</string>
+        <key>RECOGNITION_PLATE_CONFIDENCE_THRESHOLD</key><string>0.6</string>
+        <key>RECOGNITION_MODEL_VERSION</key><string>recognition-v1</string>
+    </dict>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>ThrottleInterval</key><integer>5</integer>
+    <key>StandardOutPath</key><string>/Users/SEU_USUARIO/Library/Logs/recognition/stdout.log</string>
+    <key>StandardErrorPath</key><string>/Users/SEU_USUARIO/Library/Logs/recognition/stderr.log</string>
+    <key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>
+```
+
+Operacao (mapeamento direto do `systemctl`):
+
+```bash
+plutil -lint ~/Library/LaunchAgents/com.tcc.recognition.plist
+launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.tcc.recognition.plist   # = systemctl enable + start
+launchctl print     gui/$UID/com.tcc.recognition                                # = systemctl status
+launchctl kickstart -k gui/$UID/com.tcc.recognition                             # = systemctl restart
+launchctl bootout   gui/$UID/com.tcc.recognition                                # = systemctl disable + stop
+tail -f ~/Library/Logs/recognition/stdout.log ~/Library/Logs/recognition/stderr.log   # = journalctl -fu
+lsof -nP -iTCP:9000 -sTCP:LISTEN                                                # = ss -ltnp | grep :9000
+curl http://127.0.0.1:9000/health
+```
+
+Esperado em `lsof`: listener em `*:9000` (nao `127.0.0.1:9000`).
+
 ## Subir como servico (WSL/Linux)
 
 Crie o unit file:
@@ -39,8 +106,8 @@ After=network-online.target
 Type=simple
 User=SEU_USUARIO
 Group=SEU_USUARIO
-WorkingDirectory=/home/SEU_USUARIO/tcc/recognition-service
-ExecStart=/home/SEU_USUARIO/tcc/recognition-service/.venv/bin/uvicorn main:get_app --factory --host 0.0.0.0 --port 9000
+WorkingDirectory=/home/SEU_USUARIO/Projects/TCC/recognition-service
+ExecStart=/home/SEU_USUARIO/Projects/TCC/recognition-service/.venv/bin/uvicorn main:get_app --factory --host 0.0.0.0 --port 9000
 Restart=always
 RestartSec=5
 
@@ -71,7 +138,7 @@ Esperado no `ss`: listener em `0.0.0.0:9000` (nao `127.0.0.1:9000`).
 Exemplo:
 
 ```bash
-export RECOGNITION_VEHICLE_MODEL_PATH=/home/SEU_USUARIO/tcc/recognition-service/yolov8n.pt
+export RECOGNITION_VEHICLE_MODEL_PATH=/home/SEU_USUARIO/Projects/TCC/recognition-service/yolov8n.pt
 export RECOGNITION_VEHICLE_CONFIDENCE_THRESHOLD=0.5
 export RECOGNITION_PLATE_CONFIDENCE_THRESHOLD=0.6
 ```
@@ -85,7 +152,7 @@ Este repositorio pode conter `yolov8n.pt` como ponteiro do Git LFS. Se o objeto 
 ### Como diagnosticar
 
 ```bash
-cd ~/tcc/recognition-service
+cd ~/Projects/TCC/recognition-service
 head -n 3 yolov8n.pt
 ```
 
@@ -102,7 +169,7 @@ git lfs pull
 Se o `git lfs pull` retornar `404 Object does not exist on the server`, baixe o modelo direto via Ultralytics:
 
 ```bash
-cd ~/tcc/recognition-service
+cd ~/Projects/TCC/recognition-service
 rm -f yolov8n.pt
 source .venv/bin/activate
 python - <<'PY'
