@@ -81,19 +81,19 @@ class RecognitionModelRuntime:
         if not results or not results[0]:
             return None
 
-        best_text = ""
+        best_text: str | None = None
         best_confidence = 0.0
 
         for line in results[0]:
             text = line[1][0]
             confidence = float(line[1][1])
             cleaned = self._normalizer.normalize(text)
-            if not cleaned:
+            if cleaned is None:
                 continue
             if confidence > best_confidence:
                 best_text = cleaned
                 best_confidence = confidence
 
-        if not best_text or best_confidence < settings.plate_confidence_threshold:
+        if best_text is None or best_confidence < settings.plate_confidence_threshold:
             return None
         return PlateReading(text=best_text, confidence=best_confidence)
